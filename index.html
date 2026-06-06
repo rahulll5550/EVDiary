@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chetak EV Tracker - Mileage & Charging Analytics</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#0a0e17">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Chetak EV">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    
+    <!-- CDNs: FontAwesome for Icons and Chart.js for Visualizations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Navigation Sidebar (Desktop) -->
+        <aside class="sidebar">
+            <div class="brand-container">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div class="brand-name">
+                    CHETAK EV<br><span style="font-size: 0.75rem; font-weight: 500; opacity: 0.8;">TRACKER</span>
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="nav-links">
+                    <li class="nav-item active" data-view="dashboard">
+                        <a><i class="fa-solid fa-gauge"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item" data-view="log-charge">
+                        <a><i class="fa-solid fa-circle-plus"></i> Log Charge</a>
+                    </li>
+                    <li class="nav-item" data-view="history">
+                        <a><i class="fa-solid fa-list-check"></i> History</a>
+                    </li>
+                    <li class="nav-item" data-view="analytics">
+                        <a><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                    </li>
+                    <li class="nav-item" data-view="settings">
+                        <a><i class="fa-solid fa-gears"></i> Settings</a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="theme-toggle-container">
+                    <span class="theme-label"><i class="fa-solid fa-moon"></i> Dark Mode</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="themeToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Bottom Navigation Bar (Mobile) -->
+        <nav class="bottom-nav">
+            <a class="bottom-nav-item active" data-view="dashboard">
+                <i class="fa-solid fa-gauge"></i>
+                <span>Dashboard</span>
+            </a>
+            <a class="bottom-nav-item" data-view="log-charge">
+                <i class="fa-solid fa-circle-plus"></i>
+                <span>Add Log</span>
+            </a>
+            <a class="bottom-nav-item" data-view="history">
+                <i class="fa-solid fa-list-check"></i>
+                <span>History</span>
+            </a>
+            <a class="bottom-nav-item" data-view="analytics">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Charts</span>
+            </a>
+            <a class="bottom-nav-item" data-view="settings">
+                <i class="fa-solid fa-gears"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Global App Header -->
+            <header class="content-header">
+                <div class="header-title">
+                    <h1 id="viewTitle">Dashboard</h1>
+                    <p id="viewSubtitle">Welcome to your Chetak EV fleet dashboard</p>
+                </div>
+                <div class="quick-stats">
+                    <div class="quick-stat-badge">
+                        <i class="fa-solid fa-road"></i>
+                        <span id="quickOdometer">Odo: 0 km</span>
+                    </div>
+                    <div class="quick-stat-badge">
+                        <i class="fa-solid fa-battery-three-quarters"></i>
+                        <span id="quickHealth">Health: --%</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 1. DASHBOARD VIEW -->
+            <section id="dashboardView" class="view-panel active">
+                <!-- Summary Metrics Grid -->
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header-icon"><i class="fa-solid fa-route"></i></div>
+                        <div class="card-label">Total Distance</div>
+                        <div class="card-value" id="statDistance">0 km</div>
+                        <div class="card-footer-info" id="statDistancePeriod">Across all sessions</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header-icon"><i class="fa-solid fa-gas-pump"></i></div>
+                        <div class="card-label">Charging Sessions</div>
+                        <div class="card-value" id="statSessions">0</div>
+                        <div class="card-footer-info" id="statSessionsPeriod">Total logged events</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                        <div class="card-label">Avg Efficiency</div>
+                        <div class="card-value" id="statEfficiency">0.00 <span style="font-size: 1.25rem;">km/%</span></div>
+                        <div class="card-footer-info" id="statRangeEst">Estimated full range: -- km</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                        <div class="card-label">Total Cost</div>
+                        <div class="card-value" id="statCost">₹0</div>
+                        <div class="card-footer-info" id="statAvgCostPerKm">Avg: ₹0.00/km</div>
+                    </div>
+                </div>
+
+                <!-- Secondary Rows: Reminders and Battery Health -->
+                <div class="dashboard-layout-row">
+                    <!-- Service Reminder Widget -->
+                    <div class="service-reminder-card">
+                        <div class="reminder-header">
+                            <div>
+                                <h3 class="reminder-title">Service Milestones</h3>
+                                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.15rem;">Chetak scheduled maintenance tracker</p>
+                            </div>
+                            <div class="reminder-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                        </div>
+                        
+                        <div class="progress-labels">
+                            <span id="serviceLastOdo">Last: 0 km</span>
+                            <span class="progress-percentage" id="servicePercent">0%</span>
+                            <span id="serviceNextOdo">Next: 12,000 km</span>
+                        </div>
+                        
+                        <div class="progress-track">
+                            <div class="progress-bar" id="serviceProgressBar"></div>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 500;">
+                            <span id="serviceKmLeft">Remaining: 12,000 km</span>
+                            <span id="serviceIntervalLabel">Interval: 12,000 km</span>
+                        </div>
+
+                        <div class="service-due-alert" id="serviceDueAlert" style="display: none;">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>Scooter Service is Due! Please visit Bajaj service center.</span>
+                        </div>
+                    </div>
+
+                    <!-- Battery Health Estimation Widget -->
+                    <div class="service-reminder-card" style="justify-content: space-between;">
+                        <div class="reminder-header" style="margin-bottom: 0.5rem;">
+                            <div>
+                                <h3 class="reminder-title">Battery Diagnostics</h3>
+                                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.15rem;">Capacity health based on efficiency</p>
+                            </div>
+                            <div class="reminder-icon" style="background-color: rgba(var(--color-primary-rgb), 0.1); color: var(--color-primary);">
+                                <i class="fa-solid fa-circle-info"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="battery-health-widget">
+                            <div class="battery-visual">
+                                <div class="battery-level-fill" id="batteryHealthFill"></div>
+                            </div>
+                            <div class="battery-info">
+                                <h4>Estimated Health</h4>
+                                <p id="batteryHealthValue">100%</p>
+                            </div>
+                        </div>
+
+                        <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; margin-top: 0.5rem;">
+                            Estimations compare your real-world efficiency against manufacturer nominal standards. Keep battery between 20-80% for longevity.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Recent Activities Summary -->
+                <div class="card">
+                    <div class="reminder-header" style="margin-bottom: 1rem;">
+                        <h3 class="reminder-title">Recent Charging Activity</h3>
+                        <button class="btn btn-secondary btn-sm" id="btnViewAllFromDash">View All</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Odometer (km)</th>
+                                    <th>Distance</th>
+                                    <th>Battery Added</th>
+                                    <th>Cost (₹)</th>
+                                    <th>Efficiency</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentLogsTableBody">
+                                <!-- Loaded dynamically via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. CHARGING ENTRY FORM VIEW -->
+            <section id="log-chargeView" class="view-panel">
+                <div class="card">
+                    <div class="reminder-header" style="border-bottom: 1px solid var(--card-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                        <h3 class="reminder-title"><i class="fa-solid fa-charging-station" style="color: var(--color-primary); margin-right: 0.5rem;"></i> Record New Charging Session</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary);">Fill details after you charge your Bajaj Chetak</p>
+                    </div>
+
+                    <form id="chargingEntryForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="entryDate">Date *</label>
+                                <input type="date" id="entryDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="entryOdometer">Odometer Reading (km) *</label>
+                                <input type="number" id="entryOdometer" min="0" step="0.1" placeholder="e.g. 4850" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="entryBatteryBefore">Battery % Before Charging *</label>
+                                <input type="number" id="entryBatteryBefore" min="0" max="100" placeholder="e.g. 15" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="entryBatteryAfter">Battery % After Charging *</label>
+                                <input type="number" id="entryBatteryAfter" min="0" max="100" placeholder="e.g. 100" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="entryRate">Electricity Rate (₹/unit) *</label>
+                                <input type="number" id="entryRate" min="0" step="0.01" placeholder="e.g. 7.65" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="entryCost">Charging Cost (₹) * <span id="entryCostEstimate" style="font-size:0.75rem; font-weight:normal; color:var(--color-secondary); margin-left:0.5rem;"></span></label>
+                                <input type="number" id="entryCost" min="0" step="0.01" placeholder="e.g. 35.50" required>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="entryNotes">Notes / Location</label>
+                                <textarea id="entryNotes" placeholder="e.g. Charged at home overnight, or public charger at Mall, traffic heavy..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="reset" class="btn btn-secondary">Clear</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Entry</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 3. HISTORY VIEW -->
+            <section id="historyView" class="view-panel">
+                <div class="card">
+                    <div class="history-controls">
+                        <!-- Search Box -->
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="historySearch" placeholder="Search by notes or location...">
+                        </div>
+                        
+                        <!-- Sort Filter -->
+                        <select id="historySort" class="filter-select">
+                            <option value="date_desc">Newest Date First</option>
+                            <option value="date_asc">Oldest Date First</option>
+                            <option value="odo_desc">Highest Odometer</option>
+                            <option value="odo_asc">Lowest Odometer</option>
+                        </select>
+                        
+                        <!-- Export Actions -->
+                        <button class="btn btn-secondary" id="btnExportCSV"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="history-table" id="fullHistoryTable">
+                            <thead>
+                                <tr>
+                                    <th data-sort="date">Date <i class="fa-solid fa-sort"></i></th>
+                                    <th data-sort="odometer">Odometer (km) <i class="fa-solid fa-sort"></i></th>
+                                    <th>Distance</th>
+                                    <th>Charge Range</th>
+                                    <th>Cost (₹)</th>
+                                    <th>Cost/km</th>
+                                    <th>Efficiency</th>
+                                    <th>Notes</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- Loaded dynamically via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="historyEmptyState" class="empty-state" style="display: none;">
+                        <div class="empty-state-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+                        <h3>No matching logs found</h3>
+                        <p>Try adjusting your search filters or add some charging logs first if you haven't already.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. ANALYTICS VIEW -->
+            <section id="analyticsView" class="view-panel">
+                <!-- Analytics Empty State -->
+                <div id="analyticsEmptyState" class="empty-state" style="margin-bottom: 2rem;">
+                    <div class="empty-state-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                    <h3>Analytics Pending Data</h3>
+                    <p>We need at least two charging logs recorded to calculate distances, battery consumption, and plot trend graphs.</p>
+                    <button class="btn btn-primary btn-sm" id="btnGoToLogFromAnalytics">Log First Charge</button>
+                </div>
+
+                <!-- Chart Canvas Grid -->
+                <div class="dashboard-grid" id="analyticsChartsGrid" style="display: none;">
+                    <div class="card chart-card">
+                        <h3 class="reminder-title" style="margin-bottom: 1rem;">Distance Trend (km)</h3>
+                        <div class="chart-container">
+                            <canvas id="mileageChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card chart-card">
+                        <h3 class="reminder-title" style="margin-bottom: 1rem;">Battery Efficiency (km / 1%)</h3>
+                        <div class="chart-container">
+                            <canvas id="efficiencyChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card chart-card" style="grid-column: span 2;">
+                        <h3 class="reminder-title" style="margin-bottom: 1rem;">Monthly Charging Cost (₹)</h3>
+                        <div class="chart-container">
+                            <canvas id="costChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Summary Table -->
+                <div class="card" id="analyticsMonthlyReportCard" style="display: none;">
+                    <div class="reminder-header" style="margin-bottom: 1rem;">
+                        <h3 class="reminder-title">Monthly Performance Report</h3>
+                        <button class="btn btn-secondary btn-sm" id="btnDownloadReport"><i class="fa-solid fa-file-arrow-down"></i> Download CSV Report</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Charges</th>
+                                    <th>Total Distance (km)</th>
+                                    <th>Total Cost (₹)</th>
+                                    <th>Avg Efficiency</th>
+                                    <th>Cost per km</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monthlyReportTableBody">
+                                <!-- Loaded dynamically via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. SETTINGS / BACKUP VIEW -->
+            <section id="settingsView" class="view-panel">
+                <div class="settings-section">
+                    <!-- Scooter Configuration Card -->
+                    <div class="setting-card">
+                        <h3><i class="fa-solid fa-motorcycle"></i> Scooter Settings</h3>
+                        <p>Configure model-specific parameters to fine-tune estimations for range and battery diagnostics.</p>
+                        
+                        <div class="form-group" style="margin-top: 0.5rem;">
+                            <label for="scooterModel">Scooter Model / Capacity</label>
+                            <select id="scooterModel">
+                                <option value="premium_old">Chetak Premium (Pre-2024, ~90km range)</option>
+                                <option value="urbane_2024">Chetak Urbane (2024, ~95km range)</option>
+                                <option value="premium_2024">Chetak Premium (2024 TecPac, ~105km range)</option>
+                                <option value="custom">Custom EV (Specify below)</option>
+                            </select>
+                        </div>
+                        
+                        <div id="customRangeGroup" style="display: none; flex-direction: column; gap: 1rem; margin-bottom: 1rem; width: 100%;">
+                            <div class="form-group">
+                                <label for="customNominalRange">Real-world Full Range (km)</label>
+                                <input type="number" id="customNominalRange" min="1" max="500" value="100">
+                            </div>
+                            <div class="form-group">
+                                <label for="settingsBatteryCapacity">Battery Capacity (kWh)</label>
+                                <input type="number" id="settingsBatteryCapacity" min="0.5" max="100" step="0.1" value="3.5">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="settingsElectricityRate">Electricity Rate (₹ / kWh unit)</label>
+                            <input type="number" id="settingsElectricityRate" min="0" step="0.01" value="7.65">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="settingsLastService">Last Service Odometer (km)</label>
+                            <input type="number" id="settingsLastService" min="0" value="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="settingsServiceInterval">Service Interval (km)</label>
+                            <input type="number" id="settingsServiceInterval" min="1" value="12000">
+                        </div>
+                        
+                        <button class="btn btn-primary btn-sm" id="btnSaveSettings" style="align-self: flex-start; margin-top: 0.5rem;">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Configuration
+                        </button>
+                    </div>
+
+                    <!-- Backup Data Storage Card -->
+                    <div class="setting-card">
+                        <h3><i class="fa-solid fa-database"></i> Backup & Recovery</h3>
+                        <p>Your session logs are saved locally in this browser. Export backups to prevent loss when clearing cache.</p>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem;">
+                            <button class="btn btn-secondary btn-sm" id="btnExportJSON" style="justify-content: flex-start;">
+                                <i class="fa-solid fa-file-export"></i> Download Backup File (JSON)
+                            </button>
+                            
+                            <div class="file-input-wrapper">
+                                <button class="btn btn-secondary btn-sm" style="justify-content: flex-start; width: 100%;">
+                                    <i class="fa-solid fa-file-import"></i> Restore Backup File (JSON)
+                                </button>
+                                <input type="file" id="importJSONInput" accept=".json">
+                            </div>
+
+                            <hr style="border: none; border-top: 1px solid var(--card-border); margin: 0.25rem 0;">
+
+                            <div class="file-input-wrapper">
+                                <button class="btn btn-secondary btn-sm" style="justify-content: flex-start; width: 100%;">
+                                    <i class="fa-solid fa-file-arrow-up"></i> Import CSV Data File
+                                </button>
+                                <input type="file" id="importCSVInput" accept=".csv">
+                            </div>
+                            <p style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">
+                                CSV headers must contain fields for Date, Odometer, Battery Before, Battery After, and Cost.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dangerous Operations Card -->
+                <div class="card" style="border-color: rgba(255, 23, 68, 0.2); margin-top: 1.5rem;">
+                    <h3 class="reminder-title" style="color: var(--color-danger); margin-bottom: 0.5rem;">Danger Zone</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        Clearing application storage deletes your records permanently. Make sure to download a CSV backup first.
+                    </p>
+                    <button class="btn btn-danger btn-sm" id="btnClearStorage"><i class="fa-solid fa-trash-can"></i> Erase All Local Records</button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- 6. EDIT RECORD DIALOG MODAL -->
+    <div class="modal" id="editRecordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="reminder-title" style="font-size: 1.25rem;"><i class="fa-solid fa-pen-to-square" style="color: var(--color-info); margin-right: 0.5rem;"></i> Edit Charging Record</h3>
+                <button class="modal-close" id="btnEditModalClose">&times;</button>
+            </div>
+            <form id="editEntryForm">
+                <input type="hidden" id="editEntryId">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="editDate">Date *</label>
+                        <input type="date" id="editDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editOdometer">Odometer Reading (km) *</label>
+                        <input type="number" id="editOdometer" min="0" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editBatteryBefore">Battery % Before Charging *</label>
+                        <input type="number" id="editBatteryBefore" min="0" max="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editBatteryAfter">Battery % After Charging *</label>
+                        <input type="number" id="editBatteryAfter" min="0" max="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editRate">Electricity Rate (₹/unit) *</label>
+                        <input type="number" id="editRate" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editCost">Charging Cost (₹) * <span id="editCostEstimate" style="font-size:0.75rem; font-weight:normal; color:var(--color-secondary); margin-left:0.5rem;"></span></label>
+                        <input type="number" id="editCost" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="editNotes">Notes / Location</label>
+                        <textarea id="editNotes"></textarea>
+                    </div>
+                </div>
+                <div class="form-actions" style="margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary" id="btnEditModalCancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="background: var(--color-info); color: #fff; box-shadow: none;"><i class="fa-solid fa-check"></i> Update Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Banner Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Main JavaScript App module -->
+    <script type="module" src="js/app.js?v=1.6"></script>
+
+</body>
+</html>
